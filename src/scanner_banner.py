@@ -4,6 +4,15 @@ from queue import Queue
 from datetime import datetime
 import argparse
 
+class Colors:
+    GREEN = '\033[92m'
+    RED = '\033[91m'
+    YELLOW = '\033[93m'
+    CYAN = '\033[96m'
+    MAGENTA = '\033[95m'
+    RESET = '\033[0m'
+    BOLD = '\033[1m'
+
 print_lock = threading.Lock()
 results = {}
 
@@ -23,7 +32,7 @@ def scan_port(target, port):
         if result == 0:
             banner = grab_banner(sock)
             with print_lock:
-                print(f"Port {port}: OPEN  |  Banner: {banner}")
+                print(f"{Colors.GREEN}[OPEN]{Colors.RESET} Port {Colors.BOLD}{port}{Colors.RESET}  |  Banner: {Colors.CYAN}{banner}{Colors.RESET}")
                 results[port] = banner
         sock.close()
     except socket.error:
@@ -43,7 +52,9 @@ def main():
     parser.add_argument("-t", "--threads", type=int, default=50, help="Number of threads")
     args = parser.parse_args()
 
-    print(f"Scanning {args.target} ports {args.start}-{args.end} with {args.threads} threads")
+    print(f"{Colors.BOLD}{Colors.YELLOW}{'='*55}{Colors.RESET}")
+    print(f"{Colors.BOLD}{Colors.YELLOW}  Scanning {args.target}  |  Ports {args.start}-{args.end}  |  Threads: {args.threads}{Colors.RESET}")
+    print(f"{Colors.BOLD}{Colors.YELLOW}{'='*55}{Colors.RESET}")
     print(f"Started: {datetime.now()}\n")
 
     q = Queue()
@@ -60,9 +71,9 @@ def main():
         t.join()
 
     print(f"\nFinished: {datetime.now()}")
-    print(f"\nSummary — {len(results)} open ports found:")
+    print(f"\n{Colors.BOLD}{Colors.MAGENTA}Summary — {len(results)} open ports found:{Colors.RESET}")
     for port, banner in sorted(results.items()):
-        print(f"  {port}: {banner}")
+        print(f"  {Colors.GREEN}{port}{Colors.RESET}: {Colors.CYAN}{banner}{Colors.RESET}")
 
 if __name__ == "__main__":
     main()
